@@ -12,6 +12,12 @@
 
 QVR is a free Android video recorder. One tap on a home-screen icon starts recording, with the screen off if you like. No internet access, no adverts, no account. In beta.
 
+## A Kimcy929 Quick Video Recorder alternative
+
+Looking for **Quick Video Recorder by Kimcy929**? QVR is a free **quick video recorder** and **background video recorder** for Android that does the same job: one-tap recording icons, recording with the screen off (a screen-off, hidden video recorder that starts without opening the app), dashcam mode and repeat recording. Kimcy929's app was last updated in 2021 and its Exodus Privacy report lists an advert kit and two trackers. QVR has none, has no internet access, and adds private storage and a PIN lock.
+
+QVR is an independent app. It is not made by, or connected with, Kimcy929.
+
 > **Please read before you download:** Some uses of QVR can break the law. [What the law says](https://torusapps.com/law/#qvr).
 
 ## Download the QVR APK
