@@ -10,7 +10,32 @@
 
 ## About QVR
 
-QVR is a free Android video recorder. One tap on a home-screen icon starts recording, with the screen off if you like. No internet access, no adverts, no account. In beta.
+QVR starts recording in one tap and keeps going with the screen off. The new version, in beta.
+
+### Recording
+
+- **One-tap icons and widgets:** Start and stop from the home screen, with icons from ten built-in designs, your photos or an icon pack.
+- **Screen off:** Recording carries on with the screen off or while you use other apps.
+- **Camera and lens:** Back, front or a chosen lens, with Camera2 or the older camera system.
+- **Quality:** Resolution, frame rate, bitrate and codec, with sound on or off.
+
+### Long recordings
+
+- **Limits and repeat:** Stop or start a new file after a set time or size.
+- **Dashcam mode:** Keeps the newest clips in their own folder and removes the oldest.
+- **Pause and resume:** From the main screen or the notification.
+
+### Your recordings
+
+- **Recordings list:** Each video with its length. Play, share or export.
+- **Select several:** Export copies to a folder you choose, or delete them together.
+- **Private storage:** New recordings can be kept inside QVR, out of the gallery.
+
+### Privacy and care
+
+- **PIN lock:** Protects settings and recordings. Quick-start recording still works.
+- **No internet permission:** QVR has no way to connect to the internet.
+- **Help for every setting:** Seventy-three plain explanations at the bottom of Settings.
 
 ## A Kimcy929 Quick Video Recorder alternative
 
