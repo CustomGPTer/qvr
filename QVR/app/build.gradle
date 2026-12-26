@@ -6,7 +6,7 @@ android {
     namespace 'uk.co.qvr.offline'
     compileSdk 37
     buildToolsVersion '37.0.0'
-    defaultConfig { applicationId 'uk.co.qvr.offline'; minSdk 29; targetSdk 37; versionCode 428; versionName '2.4.6-beta1' }
+    defaultConfig { applicationId 'uk.co.qvr.offline'; minSdk 29; targetSdk 37; versionCode 429; versionName '2.4.7-beta1' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     buildTypes { release { minifyEnabled false } }
 }

@@ -66,7 +66,9 @@ public final class RecordingService extends Service {
       dndApplied = false;
   private volatile boolean stopRequested = false;
   private int previousDnd = NotificationManager.INTERRUPTION_FILTER_ALL, clips = 0;
-  private long generation = 0, clipStartedAt = 0;
+  private long generation = 0, clipStartedAt = 0, clipPauseBase = 0, clipTarget = 0;
+  private int unfinishedInRow = 0;
+  private String unfinished = "";
 
   public static long elapsedMs() {
     long end = paused && pausedAt > 0 ? pausedAt : SystemClock.elapsedRealtime();
@@ -209,6 +211,8 @@ public final class RecordingService extends Service {
     finishing = false;
     fallback = false;
     clips = 0;
+    unfinishedInRow = 0;
+    unfinished = "";
     notes.clear();
     cameraSelectionNote = i.getStringExtra("camera_selection_note");
     if (cameraSelectionNote == null) cameraSelectionNote = "";
@@ -366,22 +370,44 @@ public final class RecordingService extends Service {
               return;
             }
             if (wake != null) wake.acquire(120000);
-            if (started
-                && !paused
-                && opt("repeat_fix", false)
-                && opt("size_on", false)
-                && media != null) {
-              long max = (long) config.getIntExtra("max_mb", 300) * 1024 * 1024;
-              if (media.file.length() >= Math.max(128 * 1024, max * 95 / 100)) {
-                finishClip(Str.t(R.string.file_size_watchdog_limit), true, true);
-              }
-            }
           } catch (Exception e) {
             stopRequested = true;
             finishClip(Str.f(R.string.storage_check_failed, describe(e)), true, false);
             return;
           }
           if (busy && !ending) work.postDelayed(this, 1000);
+        }
+      };
+
+  /**
+   * Ends each clip at its time or size limit. The recorder is never left to stop itself: on some
+   * Android 10 phones that crashes the media service and the clip cannot be played.
+   */
+  private final Runnable limits =
+      new Runnable() {
+        public void run() {
+          work.removeCallbacks(this);
+          if (!started || paused || ending || finishing || media == null) return;
+          long left =
+              CapturePolicy.clipTimeLeft(
+                  config.getIntExtra("seconds", 0),
+                  SystemClock.elapsedRealtime() - clipStartedAt,
+                  pauseTotal - clipPauseBase);
+          if (left <= 0) {
+            finishClip(Str.t(R.string.recording_limit_reached), true, true);
+            return;
+          }
+          if (media.file.length() >= clipTarget) {
+            finishClip(
+                Str.t(
+                    opt("repeat_fix", false) && opt("size_on", false)
+                        ? R.string.file_size_watchdog_limit
+                        : R.string.recording_limit_reached),
+                true,
+                true);
+            return;
+          }
+          work.postDelayed(this, Math.min(left, opt("size_on", false) ? 250 : 1000));
         }
       };
 
@@ -817,10 +843,13 @@ public final class RecordingService extends Service {
         }
       }
     }
-    int seconds = config.getIntExtra("seconds", 0);
-    if (seconds > 0) recorder.setMaxDuration(seconds * 1000);
-    long mb = config.getIntExtra("max_mb", 0);
-    recorder.setMaxFileSize(mb <= 0 ? 3800000000L : mb * 1024 * 1024);
+    // The service ends clips itself (see limits), so there is no recorder time limit.
+    long limit = CapturePolicy.clipLimit(config.getIntExtra("max_mb", 0));
+    long rate =
+        (mode.equals("audio") ? 0 : config.getIntExtra("actual_bitrate", 0))
+            + (withAudio ? (fallback ? 128 : num("audio_kbps", 128)) * 1000L : 0);
+    clipTarget = CapturePolicy.clipTarget(limit, rate, opt("repeat_fix", false) && opt("size_on", false));
+    recorder.setMaxFileSize(CapturePolicy.recorderLimit(limit, rate));
     recorder.setOnInfoListener(
         (r, what, extra) -> {
           if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED
@@ -1164,6 +1193,7 @@ public final class RecordingService extends Service {
     paused = false;
     clips++;
     clipStartedAt = SystemClock.elapsedRealtime();
+    clipPauseBase = pauseTotal;
     if (startTime == 0) {
       startTime = clipStartedAt;
       if (opt("vibrate_start", true)) vibrate();
@@ -1186,6 +1216,7 @@ public final class RecordingService extends Service {
     AppSettings.prefs(this).edit().putString("last_capture_report", details).apply();
     setStatus(text + (notes.isEmpty() ? "" : Str.t(R.string.settings_adjusted_see_recording_details_2)));
     RecorderWidget.refresh(this);
+    work.post(limits);
   }
 
   private void applyDnd() {
@@ -1240,6 +1271,7 @@ public final class RecordingService extends Service {
       paused = !paused;
       setStatus(paused ? Str.t(R.string.paused_camera_remains_active) : Str.t(R.string.recording_resumed));
       RecorderWidget.refresh(this);
+      work.post(limits);
     } catch (Exception e) {
       finishClip(Str.f(R.string.pause_resume_failed, describe(e)), true, false);
     }
@@ -1382,11 +1414,25 @@ public final class RecordingService extends Service {
       }
     }
     closeCapture();
-    if (!encoded && save && started && media != null && media.valid()) encoded = true;
+    boolean cleanStop = encoded, broken = false;
+    if (save && started && media != null) {
+      encoded = media.valid();
+      broken = !encoded;
+    }
     recording = false;
     paused = false;
     boolean published = false;
-    if (media != null) {
+    if (broken) {
+      // Keep the file for recovery, and let a repeating session carry on with the next clip.
+      unfinishedInRow++;
+      media.discardIfEmpty();
+      if (media.file.exists() && (cleanStop || limit))
+        unfinished =
+            Str.f(
+                R.string.save_needs_recovery,
+                Str.t(R.string.recording_is_incomplete_the_original_staging));
+    } else if (media != null) {
+      unfinishedInRow = 0;
       if (encoded)
         try {
           setStatus(Str.t(R.string.saving_recording));
@@ -1398,7 +1444,7 @@ public final class RecordingService extends Service {
       else media.discardIfEmpty();
     }
     boolean more =
-        published
+        (published || (broken && unfinishedInRow < 3))
             && limit
             && !stopRequested
             && !mode.equals("photo")
@@ -1425,7 +1471,7 @@ public final class RecordingService extends Service {
     }
     releaseDnd();
     if (wake != null && wake.isHeld()) wake.release();
-    String result = reason + (published ? Str.f(R.string.saved, media.name) : "");
+    String result = reason + (published ? Str.f(R.string.saved, media.name) : "") + unfinished;
     if (!cameraSelectionNote.isEmpty()) result += ". " + cameraSelectionNote + ".";
     else if (!notes.isEmpty()) result += Str.t(R.string.settings_adjusted_see_recording_details);
     busy = false;

@@ -1,4 +1,4 @@
-# QVR Offline 2.4.6-beta1 signed beta
+# QVR Offline 2.4.7-beta1 signed beta
 
 ## Languages (from this version)
 
@@ -18,7 +18,7 @@ every `%1$s` placeholder, then add the language tag and its own-language name to
 
 An expanded, independent Android recorder built from the supplied modern beta source and the user's five settings screenshots. This is a beta build. Device-specific camera, launcher, lock-screen and background reliability still need physical Samsung testing.
 
-- Package: `uk.co.qvr.offline` · source version code **428** · min Android 10 (API 29) · target Android 17 (API 37).
+- Package: `uk.co.qvr.offline` · source version code **429** · min Android 10 (API 29) · target Android 17 (API 37).
 - The bundled APK is now built and signed as 2.4.1-beta1/code 423 with the original modern-beta identity, including per-icon lenses, video thumbnails/durations, bulk recordings actions and full settings help. See docs/RECORDINGS_SETTINGS_UPDATE.md. See `docs/CAMERA_LENS_UPDATE.md` and the current test report.
 - Offline: no internet permission, advertisements, telemetry, Accessibility service or volume-key interception.
 
