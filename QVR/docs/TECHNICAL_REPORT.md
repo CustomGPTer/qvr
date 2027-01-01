@@ -2,7 +2,7 @@
 
 ## Scope and identity
 
-This changes the supplied independent Java reconstruction, not the proprietary original Quick Video Recorder. Package `uk.co.qvr.offline`, version code 420, API 29 minimum, API 37 target. The distributed APK uses the supplied modern-beta key, allowing an in-place update of version codes 400, 410, 411 and 412. Original proprietary-app settings/data are not imported.
+This covers the independent Java reconstruction, not the proprietary original Quick Video Recorder. Package `uk.co.qvr.offline`, version code 420, API 29 minimum, API 37 target. The distributed APK uses the same modern-beta key, allowing an in-place update of version codes 400, 410, 411 and 412. Original proprietary-app settings/data are not imported.
 
 ## Components
 

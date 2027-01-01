@@ -16,7 +16,7 @@ every `%1$s` placeholder, then add the language tag and its own-language name to
 `Str.LANGUAGES` / `Str.LANGUAGE_NAMES` and the tag to `locales_config.xml`.
 
 
-An expanded, independent Android recorder built from the supplied modern beta source and the user's five settings screenshots. This is a beta build. Device-specific camera, launcher, lock-screen and background reliability still need physical Samsung testing.
+An independent Android video recorder by Jonathan Jackson. This is a beta build. Device-specific camera, launcher, lock-screen and background reliability still need physical Samsung testing.
 
 - Package: `uk.co.qvr.offline` · source version code **429** · min Android 10 (API 29) · target Android 17 (API 37).
 - The bundled APK is now built and signed as 2.4.1-beta1/code 423 with the original modern-beta identity, including per-icon lenses, video thumbnails/durations, bulk recordings actions and full settings help. See docs/RECORDINGS_SETTINGS_UPDATE.md. See `docs/CAMERA_LENS_UPDATE.md` and the current test report.
@@ -24,7 +24,7 @@ An expanded, independent Android recorder built from the supplied modern beta so
 
 ## Agreed behaviour
 
-- The screenshots' sectioned settings layout, with green accents and system/light/dark themes.
+- A sectioned settings layout, with green accents and system/light/dark themes.
 - Recording icons share main quality, audio, storage and limit settings; every recording widget or launcher shortcut can remember its own exposed camera/lens. Friendly labels retain the Android camera ID. If a saved lens disappears, fallback is restricted to the default camera on the same side and is reported.
 - An icon-sized home-screen **widget** starts recording directly without opening the main screen. A second tap stops and saves the active recording. Recording works with Android notifications denied or switched off. Android still receives the required foreground-service notification and controls its visibility; system recording/privacy indicators remain active.
 - Recording launcher shortcuts no longer render the white Recording control/Preparing controls page. Their existing component uses a transparent, non-dimming theme with its starting preview and app transitions disabled. It finishes after foreground-service handoff rather than waiting for camera startup. Widgets continue to call the service directly. The launcher/system can control its own cross-task animation; complete absence of that animation needs physical-phone testing.
@@ -108,8 +108,6 @@ Official sources for dependency installation:
 
 See `docs/TEST_REPORT.md` for tests actually executed and `docs/TECHNICAL_REPORT.md` for design and constraints. `validation/SmokeInstrumentation.java` exercises screen coverage, private publication, retention isolation, PIN checks, camera selection, Camera2 start/pause/resume/background/save, timed repeat and Camera1 capture when an Android device/emulator is available. Merely supplying a test does not mean it passed.
 
-`docs/beta1_reference/` is historical evidence for version 2.0.0-beta1, not a description or test result for this release. Later historical reports are in `docs/beta2_reference/` and `docs/beta3_reference/`.
-
 ### Notification-denial regression checks
 
 `python3 scripts/test_notification_entrypoints.py` inspects the compiled service, main screen, launcher setup and widget-setup entry points for notification-permission gates, while retaining camera/microphone checks and typed foreground startup. A JDK providing `javap` is required. This is static validation.
@@ -124,4 +122,4 @@ If a camera or microphone permission is revoked, recording icons show an error t
 
 ### Interface update checks
 
-The host suite now also exercises SettingsScrollState and WidgetSizing, including the Home-before-pause race, same-visit return/recreation, fresh-visit reset, scaling and host-size limits. `scripts/test_interface_assets.py` checks the ten assets, packaged resources and compiled interface wiring. The editable SVG sources and rendered Android PNGs are included. `scripts/create_builtin_icons.py` and `scripts/render_builtin_icons.cjs` regenerate the original artwork; Sharp is only needed to regenerate PNGs, not to build the APK from the supplied assets.
+The host suite now also exercises SettingsScrollState and WidgetSizing, including the Home-before-pause race, same-visit return/recreation, fresh-visit reset, scaling and host-size limits. `scripts/test_interface_assets.py` checks the ten assets, packaged resources and compiled interface wiring. The editable SVG sources and rendered Android PNGs are included. `scripts/create_builtin_icons.py` and `scripts/render_builtin_icons.cjs` regenerate the original artwork; Sharp is only needed to regenerate PNGs, not to build the APK from the included assets.

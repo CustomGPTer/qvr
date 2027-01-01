@@ -1,7 +1,7 @@
 # QVR 2.4.0-beta1 / 422 — verification
 
 Date: 17 November 2026. Package uk.co.qvr.offline, minSDK 29, targetSDK 37.
-Built from the supplied 2.3.0-beta1 / 421 source with the bundled offline SDK/ECJ toolchain.
+Built from the 2.3.0-beta1 / 421 source with the bundled offline SDK/ECJ toolchain.
 
 ## Executed checks
 
@@ -14,7 +14,7 @@ Built from the supplied 2.3.0-beta1 / 421 source with the bundled offline SDK/EC
 - Manifest/permissions/offline policy, ZIP integrity, duplicate entries, DEX and absence of private keys/native libraries in the app: PASS.
 - Actual APK manifest: uk.co.qvr.offline, versionCode 422, versionName 2.4.0-beta1, minSDK 29, targetSDK 37: PASS.
 - Cryptographic v1/v2/v3 signatures verified using apksigner with verifier minimum 23: PASS.
-- Certificate matches the actual user-supplied 421 APK: PASS.
+- Certificate matches the released 421 APK: PASS.
 - 16 KB zip alignment: PASS.
 - Device instrumentation updated for settings-help groups and recordings selection. Compiled, DEXed, packaged and signed: PASS. Execution NOT RUN.
 
